@@ -168,6 +168,7 @@ class PG_DBHandler:
         # 1. Departments.
         if parsed_query.departments:
             depts = [f"({item.replace(" ", " <-> ")})" for item in parsed_query.departments]
+            # depts = [f"({item})" for item in parsed_query.departments]
             tsquery_depts = " | ".join(depts)
             self.logger.info(f"tsquery_depts: {tsquery_depts}")
         else:
@@ -182,7 +183,7 @@ class PG_DBHandler:
             tsquery_keywords = None
 
         if tsquery_depts and tsquery_keywords:
-            tsquery = f"({tsquery_depts}) & ({tsquery_keywords})"
+            tsquery = f"{tsquery_depts} & {tsquery_keywords}"
         elif tsquery_depts:
             tsquery = tsquery_depts
         elif tsquery_keywords:
@@ -192,7 +193,7 @@ class PG_DBHandler:
 
         # keyword Full Text Search filter
         if tsquery:
-            where_clauses.append("to_tsvector('english', content) @@ to_tsquery('english', %s)")
+            where_clauses.append("to_tsvector('english', content) @@ phraseto_tsquery('english', %s)")
             params.append(tsquery)
         
         #--- Assemble WHERE clause ---
@@ -204,16 +205,15 @@ class PG_DBHandler:
 
         # --- Final SQL ---
         sql = base + where_sql + " ORDER BY published_date ASC;"
+        self.logger.info(f"Executing SQL: {sql} with params: {params}")
             
         with self.conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
             cur.execute(sql, params)
             rows = cur.fetchall()
             search_results = [dict(row) for row in rows]
-            # for i, item in enumerate(search_results, start=1):
-            #     self.logger.info(f"Data Type of item: {type(item)}")
-            #     self.logger.info(f"Query Search Result No.: {i}/{len(search_results)} - /n%s", pformat(item, indent=4))
             self.logger.info(f"Total search results retrieved: {len(search_results)}")
-            self.logger.info(f"Third Search results: \n%s", pformat(search_results[3], indent=2))
+            if search_results:
+                self.logger.info(f"First Search results: \n%s", pformat(search_results[0], indent=2))
 
             return search_results
 

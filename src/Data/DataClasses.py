@@ -1,19 +1,19 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 from datetime import date
 from typing import List
 
 
 class ParsedQuery(BaseModel):
-    start_date: str = Field(description="The beginning date, ISO date format YYYY-MM-DD")
-    end_date: str | None = Field(description="The ending date, ISO date format YYYY-MM-DD")
-    departments: List[str] | None = Field(description="The exact name of the government department, agency, or organization mentioned")
-    keywords: List[str] | None = Field(description="A list of core topics or subjects to search for. Exclude organization names and words (e.g., 'news', 'scrape', 'summarize', 'search', 'find')")
-    actions: List[str] | None = Field(description="A list of specific operations or tasks requested by the user (e.g., 'scrape', 'summarize', 'search')")
-
-
-# class SummaryReport(BaseModel):
-#     markdown_content: str = Field(description="The complete generated markdown text summary report.")
+    # Optional: validates types if you reassign fields later (e.g., user_input.start_date = ...)
+    model_config = ConfigDict(validate_assignment=True)
     
+    start_date: str | None = Field(default=None, description="The beginning date, ISO date format YYYY-MM-DD")
+    end_date: str | None = Field(default=None, description="The ending date, ISO date format YYYY-MM-DD")
+    departments: List[str] | None = Field(default=None, description="The exact name of the government department, agency, or organization mentioned")
+    keywords: List[str] | None = Field(default=None, description="Specific subject-matter nouns or policy topics (e.g., 'housing', 'vaccines', 'tax reform'). Exclude the words like 'news', 'scrape', 'summarize', 'search', 'find'. Empty list if no specific topic is mentioned.")
+    actions: str | None = Field(default=None, description="A specific operations or tasks requested by the user (e.g., 'scrape', 'summarize', 'search')")
+
+
 class NewsItem(BaseModel): # to store the news items that are relevant to the user query.
     id: str = Field(description="ID of the press release")
     title: str = Field(description="title of the press release")
