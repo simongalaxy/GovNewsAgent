@@ -26,11 +26,12 @@ class LLMAgent:
             instructor_mode = instructor.Mode.JSON_SCHEMA
             self.logger.info(f"LLMAgent initialized in CLOUD mode [Model: {self.model_name}]")
         else:
-            self.model_name = settings.local_ollama_model
+            self.parsing_model_name = settings.local_parsing_model
+            self.summarizing_model_name = settings.local_summarizing_model
             self.base_url = settings.local_ollama_url  # e.g. http://localhost:11434/v1
             self.api_key = "ollama"
             instructor_mode = instructor.Mode.JSON
-            self.logger.info(f"LLMAgent initialized in LOCAL mode [Model: {self.model_name}]")
+            # self.logger.info(f"LLMAgent initialized in LOCAL mode [Model: {self.model_name}]")
 
         # Raw OpenAI-compatible async client (used for Markdown generation)
         self.raw_client = AsyncOpenAI(
@@ -107,7 +108,7 @@ class LLMAgent:
                     messages=messages,
                     **kwargs,
                 )
-                return response.choices.message.content
+                return response.choices[0].message.content
         except Exception as e:
             mode_label = "CLOUD" if self.use_cloud else "LOCAL"
             self.logger.error(f"LLM API call failed [{mode_label} | Model: {target_model}]: {e}")
@@ -126,12 +127,12 @@ class LLMAgent:
         user_prompt = f"""
         Current Date: {today_str}
 
-        Extract the following keys from User Query:
-        - "start_date": The beginning of the date range (format: YYYY-MM-DD). If no year is specified, assume the current year based on Current Date ({today_str}). If not mentioned, output null.
-        - "end_date": The end of the date range (format: YYYY-MM-DD). If not mentioned, output null.
-        - "departments": The exact name of the government department, agency, or organization mentioned. If not mentioned, output null.
-        - "keywords": A list of key topics, subjects, or phrases to look for, not including the exact name of the government department, agency, or organization mentioned.
-        - "actions": A list of specific operations or tasks requested by the user (e.g., 'scrape', 'summarize', 'download').
+        Extraction Rules:
+        - "start_date": Start of the date range (YYYY-MM-DD). Resolve relative dates (e.g., "yesterday", "last week") using the Current Date. If no year is given, assume the year from Current Date. Output null if no date is mentioned.
+        - "end_date": End of the date range (YYYY-MM-DD). Use the same year-assumption and relative-date rules as start_date. If only a single specific date is mentioned, set end_date equal to start_date. Output null if no date is mentioned.
+        - "departments": A list of exact names of government departments, agencies, or organizations mentioned. Output [] if none are mentioned.
+        - "keywords": A list of significant keywords or phrases relevant to the user's request. Output [] if none are specified.
+        - "actions": A list of requested tasks or operations (e.g., "scrape", "summarize", "search"). Output [] if none are specified.
 
         ---
         User Query: "{original_query}"
@@ -142,6 +143,7 @@ class LLMAgent:
                 {"role": "system", "content": system_instruction},
                 {"role": "user", "content": user_prompt},
             ],
+            model=self.parsing_model_name,
             response_model=ParsedQuery,
             num_ctx=4096,
             timeout=120.0,
@@ -199,7 +201,9 @@ class LLMAgent:
                 {"role": "user", "content": user_prompt},
             ],
             response_model=None,
+            model=self.summarizing_model_name,
             num_ctx=16384,
+            temperature=0.1,
             timeout=300.0,
         )
 

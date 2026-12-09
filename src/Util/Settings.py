@@ -27,7 +27,8 @@ class Settings(BaseSettings):
     ollama_cloud_model: str
 
     # ollama localhost settings.
-    local_ollama_model: str
+    local_parsing_model: str
+    local_summarizing_model: str
     local_ollama_url: str
 
     # pydantic settings config.

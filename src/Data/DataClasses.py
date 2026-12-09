@@ -7,8 +7,8 @@ class ParsedQuery(BaseModel):
     start_date: str = Field(description="The beginning date, ISO date format YYYY-MM-DD")
     end_date: str | None = Field(description="The ending date, ISO date format YYYY-MM-DD")
     departments: List[str] | None = Field(description="The exact name of the government department, agency, or organization mentioned")
-    keywords: List[str] | None = Field(description="A list of core topics, subjects, or phrases the user wants to search for")
-    actions: List[str] | None = Field(description="A list of specific operations or tasks requested by the user (e.g., 'scrape', 'summarize', 'download')")
+    keywords: List[str] | None = Field(description="A list of core topics or subjects to search for. Exclude organization names and words (e.g., 'news', 'scrape', 'summarize', 'search', 'find')")
+    actions: List[str] | None = Field(description="A list of specific operations or tasks requested by the user (e.g., 'scrape', 'summarize', 'search')")
 
 
 # class SummaryReport(BaseModel):
