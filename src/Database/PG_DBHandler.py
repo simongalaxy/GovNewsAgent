@@ -142,7 +142,6 @@ class PG_DBHandler:
     def query_full_text_search(self, parsed_query: ParsedQuery) -> List[dict]:
         base = """
             SELECT
-                id,
                 published_date,
                 title,
                 content,
@@ -167,17 +166,28 @@ class PG_DBHandler:
         # build tsquery string
         # 1. Departments.
         if parsed_query.departments:
-            depts = [f"({item.replace(" ", " <-> ")})" for item in parsed_query.departments]
-            # depts = [f"({item})" for item in parsed_query.departments]
-            tsquery_depts = " | ".join(depts)
+            # depts = [f"({item.replace(" ", " <-> ")})" for item in parsed_query.departments]
+            dept = []
+            for item in parsed_query.departments:
+                if len(parsed_query.departments) > 1:
+                    dept.append(f"'''{item}'''")
+                    tsquery_depts = " | ".join(dept)
+                else:
+                    tsquery_depts = f"'''{item}'''"
             self.logger.info(f"tsquery_depts: {tsquery_depts}")
         else:
             tsquery_depts = None
 
         # 2. keywords.
         if parsed_query.keywords:
-            keywords = [f"({item.replace(" ", " <-> ")})" for item in parsed_query.keywords]
-            tsquery_keywords = " | ".join(keywords)
+            # keywords = [f"({item.replace(" ", " <-> ")})" for item in parsed_query.keywords]
+            keywords = []
+            for item in parsed_query.keywords:
+                if len(parsed_query.keywords) > 1:
+                    keywords.append(f"'''{item}'''")
+                    tsquery_keywords = " | ".join(keywords)
+                else:
+                    tsquery_keywords = f"'''{item}'''"
             self.logger.info(f"tsquery_keywords: {tsquery_keywords}")
         else:
             tsquery_keywords = None
@@ -193,7 +203,7 @@ class PG_DBHandler:
 
         # keyword Full Text Search filter
         if tsquery:
-            where_clauses.append("to_tsvector('english', content) @@ phraseto_tsquery('english', %s)")
+            where_clauses.append("to_tsvector('english', content) @@ to_tsquery('english', %s)")
             params.append(tsquery)
         
         #--- Assemble WHERE clause ---

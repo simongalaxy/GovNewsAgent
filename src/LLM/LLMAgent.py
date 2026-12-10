@@ -114,47 +114,6 @@ class LLMAgent:
             self.logger.error(f"LLM API call failed [{mode_label} | Model: {target_model}]: {e}")
             raise
 
-    # async def parse_query(self, original_query: str) -> ParsedQuery:
-    #     self.logger.info("Start parsing information from query.")
-    #     self.original_query = original_query
-    #     today_str = datetime.now().strftime("%Y-%m-%d")
-
-    #     system_instruction = (
-    #         "You are a precise data extraction assistant. Your job is to extract "
-    #         "search parameters, timeframes, organizations, and intended actions from the user's request."
-    #     )
-
-    #     user_prompt = f"""
-    #     Current Date: {today_str}
-
-    #     Extraction Rules:
-    #     - "start_date": Start of the date range (YYYY-MM-DD). Resolve relative dates (e.g., "yesterday", "last week") using the Current Date. If no year is given, assume the year from Current Date. Output null if no date is mentioned.
-    #     - "end_date": End of the date range (YYYY-MM-DD). Use the same year-assumption and relative-date rules as start_date. If only a single specific date is mentioned, set end_date equal to start_date. Output null if no date is mentioned.
-    #     - "departments": A list of exact names of government departments, agencies, or organizations mentioned. Output [] if none are mentioned.
-    #     - "keywords": Extract ONLY specific subject matters, policies, or events (e.g., "interest rates", "climate change", "public housing"). Never include generic media terms or verbs like "news", "press releases", "articles", "search", "find", or "summarize". If the query only asks for general news or updates without a specific topic, return an empty list: [].
-    #     - "actions": A list of requested tasks or operations (e.g., "scrape", "summarize", "search"). Output [] if none are specified.
-
-    #     ---
-    #     User Query: "{original_query}"
-    #     """
-
-    #     parsed_query = await self._call_llm(
-    #         messages=[
-    #             {"role": "system", "content": system_instruction},
-    #             {"role": "user", "content": user_prompt},
-    #         ],
-    #         model=self.parsing_model_name,
-    #         response_model=ParsedQuery,
-    #         num_ctx=4096,
-    #         timeout=120.0,
-    #         max_retries=3,
-    #     )
-    #     self.parsed_query = parsed_query
-    #     self.logger.info(
-    #         "Parsed Query:\n%s",
-    #         pformat(parsed_query.model_dump(by_alias=True), indent=2),
-    #     )
-    #     return parsed_query
 
     async def generate_summary(self, search_results: List[dict]) -> str:
         if not search_results:
@@ -162,6 +121,7 @@ class LLMAgent:
             return ""
 
         self.logger.info(f"Start generating summary from {len(search_results)} search results.")
+
         articles = self._format_articles(rows=search_results)
 
         system_prompt = """
@@ -209,3 +169,48 @@ class LLMAgent:
 
         filename = self._write_report(markdown_report)
         return filename
+
+
+    # async def parse_query(self, original_query: str) -> ParsedQuery:
+    #     self.logger.info("Start parsing information from query.")
+    #     self.original_query = original_query
+    #     today_str = datetime.now().strftime("%Y-%m-%d")
+
+    #     system_instruction = (
+    #         "You are a precise data extraction assistant. Your job is to extract "
+    #         "search parameters, timeframes, organizations, and intended actions from the user's request."
+    #     )
+
+    #     user_prompt = f"""
+    #     Current Date: {today_str}
+
+    #     Extraction Rules:
+    #     - "start_date": Start of the date range (YYYY-MM-DD). Resolve relative dates (e.g., "yesterday", "last week") using the Current Date. If no year is given, assume the year from Current Date. Output null if no date is mentioned.
+    #     - "end_date": End of the date range (YYYY-MM-DD). Use the same year-assumption and relative-date rules as start_date. If only a single specific date is mentioned, set end_date equal to start_date. Output null if no date is mentioned.
+    #     - "departments": A list of exact names of government departments, agencies, or organizations mentioned. Output [] if none are mentioned.
+    #     - "keywords": Extract ONLY specific subject matters, policies, or events (e.g., "interest rates", "climate change", "public housing"). Never include generic media terms or verbs like "news", "press releases", "articles", "search", "find", or "summarize". If the query only asks for general news or updates without a specific topic, return an empty list: [].
+    #     - "actions": A list of requested tasks or operations (e.g., "scrape", "summarize", "search"). Output [] if none are specified.
+
+    #     ---
+    #     User Query: "{original_query}"
+    #     """
+
+    #     parsed_query = await self._call_llm(
+    #         messages=[
+    #             {"role": "system", "content": system_instruction},
+    #             {"role": "user", "content": user_prompt},
+    #         ],
+    #         model=self.parsing_model_name,
+    #         response_model=ParsedQuery,
+    #         num_ctx=4096,
+    #         timeout=120.0,
+    #         max_retries=3,
+    #     )
+    #     self.parsed_query = parsed_query
+    #     self.logger.info(
+    #         "Parsed Query:\n%s",
+    #         pformat(parsed_query.model_dump(by_alias=True), indent=2),
+    #     )
+    #     return parsed_query
+
+    
