@@ -166,14 +166,16 @@ class PG_DBHandler:
         # build tsquery string
         # 1. Departments.
         if parsed_query.departments:
-            # depts = [f"({item.replace(" ", " <-> ")})" for item in parsed_query.departments]
-            dept = []
-            for item in parsed_query.departments:
-                if len(parsed_query.departments) > 1:
-                    dept.append(f"'''{item}'''")
-                    tsquery_depts = " | ".join(dept)
-                else:
-                    tsquery_depts = f"'''{item}'''"
+            depts = [f"({item.replace(" ", " <-> ")})" for item in parsed_query.departments]
+            tsquery_depts = " | ".join(depts)
+            # dept = []
+            # for item in parsed_query.departments:
+            #     if len(parsed_query.departments) > 1:
+            #         # dept.append(f"'''{item}'''")
+            #         dept.append(f"({item.replace(" ", " <-> ")})" 
+            #         tsquery_depts = " | ".join(dept)
+            #     else:
+            #         tsquery_depts = f"'''{item}'''"
             self.logger.info(f"tsquery_depts: {tsquery_depts}")
         else:
             tsquery_depts = None
