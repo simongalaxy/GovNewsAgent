@@ -23,7 +23,7 @@ class NewsItem(BaseModel): # to store the news items that are relevant to the us
 
    
 # 1. Define the Pydantic schema with clear field descriptions
-class PressReleaseExtraction(BaseModel):
+class PressReleaseSummary(BaseModel):
     title: str = Field(description="The title of the press release, capturing the main announcement or headline.")
     url: str = Field(description="The direct URL link to the original press release for reference and verification.")
     published_date: date = Field(description="Date published the press release.")
