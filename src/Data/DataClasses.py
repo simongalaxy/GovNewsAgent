@@ -20,16 +20,17 @@ class NewsItem(BaseModel): # to store the news items that are relevant to the us
     content: str = Field(description="Raw Content of the press release")
     url: str = Field(description="url of the press release")
     published_date: date = Field(description="Date published the press release")
+
    
-class PressReleaseSummary(BaseModel): # to store the extracted information from the news items that are relevant to the user query.
-    title: str = Field(description="title of the press release")
-    published_date: date = Field(description="Date published the press release")
-    subject_department: str = Field(description="The exact name of the government department, agency, or organization issuing the press release")
-    summary: str = Field(description=("A comprehensive 3-to-5 sentence summary (around 80-120 words). "
-            "Must include the main announcement, key policy details, target groups, "
-            "effective dates, and all specific figures or dollar amounts."))
-    topic: str = Field(description="Main subject-matter covered by the press release (e.g., 'housing', 'vaccines', 'tax reform').")
-    url: str = Field(description="url of the press release")
+# 1. Define the Pydantic schema with clear field descriptions
+class PressReleaseExtraction(BaseModel):
+    title: str = Field(description="The title of the press release, capturing the main announcement or headline.")
+    url: str = Field(description="The direct URL link to the original press release for reference and verification.")
+    published_date: date = Field(description="Date published the press release.")
+    subject: str = Field(description="The core subject or main headline event of the press release.")
+    department: str = Field(description="The specific government department, bureau, or agency issuing the release.")
+    topic: str = Field(description="A high-level category for the release (e.g., Transport, Healthcare, Finance, Housing, Education).")
+    summary: str = Field(description="A comprehensive 3 to 5 sentence summary capturing the key announcement, policy details, dates, and any specific figures or funding amounts.")
 
     
     
