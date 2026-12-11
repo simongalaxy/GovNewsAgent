@@ -25,7 +25,9 @@ class PressReleaseSummary(BaseModel): # to store the extracted information from 
     title: str = Field(description="title of the press release")
     published_date: date = Field(description="Date published the press release")
     subject_department: str = Field(description="The exact name of the government department, agency, or organization issuing the press release")
-    summary: str = Field(description="Key points of the press release")
+    summary: str = Field(description=("A comprehensive 3-to-5 sentence summary (around 80-120 words). "
+            "Must include the main announcement, key policy details, target groups, "
+            "effective dates, and all specific figures or dollar amounts."))
     topic: str = Field(description="Main subject-matter covered by the press release (e.g., 'housing', 'vaccines', 'tax reform').")
     url: str = Field(description="url of the press release")
 
