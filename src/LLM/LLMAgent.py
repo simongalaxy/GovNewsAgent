@@ -7,7 +7,7 @@ from typing import List, Any, Dict, Optional
 
 from src.Util.Settings import settings
 from src.Util.logger import Logger
-from src.Data.DataClasses import ParsedQuery
+from src.Data.DataClasses import ParsedQuery, PressReleaseSummary
 
 
 class LLMAgent:
@@ -115,7 +115,54 @@ class LLMAgent:
             raise
 
 
-    async def generate_summary(self, search_results: List[dict]) -> str:
+    async def summarize_press_release(self, search_result: dict) -> PressReleaseSummary:
+
+        self.logger.info(f"Start generating summary for press release title - {search_result.get('title')}")
+
+        press_release = "" \
+        f"Date: {search_result.get('published_date')}\n" \
+        f"Title: {search_result.get('title')}\n" \
+        f"content:\n{search_result.get('content')}\n" \
+        f"url: {search_result.get('url')}\n" \
+
+        self.logger.info(f"Raw press release content for LLM:\n{press_release}")
+        
+        system_prompt = """
+        You are an expert Media Analyst and Policy Researcher. Your task is to extract and synthesize unstructured press release into a structured, highly organized summary.
+        """
+
+        user_prompt = f"""
+        Please analyze the following raw press release and generate a structured summary according to your system instructions:
+
+        Extraction Rules:
+        - "title": The title of the press release.
+        - "published_date": The date the press release was published (YYYY-MM-DD).
+        - "subject_department": The exact name of government department, agency, or organization issued the press release.
+        - "summary": Key points of the press release, capturing the essence of the content. The summary should cover all significant points from the provided articles, be detailed and comprehensive rather than brief; do not omit key dates, figures, or policy details. Rely strictly on the provided articles without inventing external facts.
+        - "topic": The main subject-matter covered by the press release (e.g., 'housing', 'vaccines', 'tax reform') covered in the press release. Empty string if no specific topic is mentioned.
+        - "url": The URL of the press release.
+
+
+        Press Release Content:
+        {press_release}
+        """
+
+        summary = await self._call_llm(
+            messages=[
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+            response_model=PressReleaseSummary,
+            model=self.summarizing_model_name,
+            num_ctx=16384,
+            temperature=0.1,
+            timeout=300.0,
+        )
+
+        return summary
+
+
+    async def generate_media_report(self, search_results: List[PressReleaseSummary]) -> str:
         if not search_results:
             self.logger.warning("No search results provided to summarize.")
             return ""

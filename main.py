@@ -2,7 +2,7 @@ import asyncio
 from pprint import pformat
 
 from src.Util.logger import Logger
-from src.Data.DataClasses import NewsItem, ParsedQuery
+from src.Data.DataClasses import NewsItem, ParsedQuery, PressReleaseSummary
 from src.LLM.LLMAgent import LLMAgent
 from src.WebScraper.NewsScraper import NewsScraper
 from src.Database.PG_DBHandler import PG_DBHandler
@@ -70,8 +70,16 @@ async def main():
             search_results = dbhandler.query_full_text_search(parsed_query=user_input)
             if search_results:
                 logger.info(f"Main Pipeline: Retrieved {len(search_results)} items from DB for data extraction.")
+
+                # Generate summary for each news item in the search results.
+                summary_results = []
+                for news_item in search_results:
+                    summary = await agent.summarize_press_release(search_result=news_item)
+                    summary_results.append(summary)
+                    logger.info(f"Main Pipeline: Generated summary for news item: \n{summary.model_dump_json(by_alias=True, indent=2)}")
+                
                 # Generate summary in markdown format.
-                summary = await agent.generate_summary(search_results=search_results)
+                # summary = await agent.generate_media_report(search_results=summary_results)
             else:
                 logger.info("Main Pipeline: No relevant articles found in DB for the given query.")
         
@@ -79,3 +87,4 @@ async def main():
 
 if __name__ == "__main__":
     asyncio.run(main())
+ 
