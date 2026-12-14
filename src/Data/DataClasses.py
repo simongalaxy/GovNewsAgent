@@ -3,6 +3,18 @@ from datetime import date
 from typing import List, Literal, Optional
 
 
+PolicyTopic = Literal[
+    "Finance & Economy",
+    "Innovation & Technology",
+    "Housing & Development",
+    "Transport & Logistics",
+    "Health & Welfare",
+    "Education, Youth & Culture",
+    "Security & Law",
+    "Environment & Municipal",
+    "Mainland & External Affairs",
+]
+
 class ParsedQuery(BaseModel):
     # Optional: validates types if you reassign fields later (e.g., user_input.start_date = ...)
     model_config = ConfigDict(validate_assignment=True)
@@ -23,14 +35,12 @@ class NewsItem(BaseModel): # to store the news items that are relevant to the us
 
    
 # 1. Define the Pydantic schema with clear field descriptions
-class PressReleaseExtraction(BaseModel):
+class ExtractedData(BaseModel):
     title: str = Field(description="The title of the press release, capturing the main announcement or headline.")
-    url: str = Field(description="The direct URL link to the original press release for reference and verification.")
+    url: str = Field(description="The direct URL link to the press release for reference and verification.")
     published_date: date = Field(description="Date published the press release.")
-    subject: str = Field(description="The core subject or main headline event of the press release.")
-    department: str = Field(description="The specific government department, bureau, or agency issuing the release.")
-    topic: str = Field(description="A high-level category for the release (e.g., Transport, Healthcare, Finance, Housing, Education).")
-    summary: str = Field(description="A comprehensive 3 to 5 sentence summary capturing the key announcement, policy details, dates, and any specific figures or funding amounts.")
-
+    department: str = Field(description="The standard English name of specific government department, bureau, or agency issuing the release.")
+    topics: PolicyTopic = Field(description="A Major high-level category for the release from the allowed list")
+    summary: str = Field(description="A comprehensive, well-structured summary with maximum 800 words covering all key details. The summary should be written in a clear, professional tone, suitable for a policy analyst or government official. It should avoid personal opinions and focus on factual information, providing context and implications of the press release's content.")
     
     

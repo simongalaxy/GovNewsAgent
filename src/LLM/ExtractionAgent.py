@@ -7,7 +7,7 @@ import asyncio
 
 from src.Util.logger import Logger
 from src.Util.Settings import settings
-from src.Data.DataClasses import PressReleaseData, ParsedQuery
+from src.Data.DataClasses import ExtractedData, ParsedQuery
 
 class ExtractionAgent:
     def __init__(self, logger: Logger, use_cloud: Optional[bool] = None):
@@ -15,8 +15,6 @@ class ExtractionAgent:
 
         # local ollama settings.
         self.parsing_model_name = settings.local_parsing_model
-        self.base_url = settings.local_ollama_url  # e.g. http://localhost:11434/v1
-        self.api_key = "ollama"
         self.client = AsyncClient()
 
         # Prevents overwhelming local CPU/RAM during batch runs
@@ -28,6 +26,7 @@ class ExtractionAgent:
             return (
                 f"Date: {search_result.get('published_date')}\n"
                 f"Title: {search_result.get('title')}\n"
+                f"URL: {search_result.get('url')}\n"
                 f"Content:\n{search_result.get('content')}\n"
                 "-----"
                     )
@@ -41,7 +40,7 @@ class ExtractionAgent:
             return "\n\n".join(parts)
 
 
-    async def extract_one(self, text: str) -> PressReleaseData:
+    async def extract_one(self, text: str) -> ExtractedData:
         async with self.semaphore:
             response = await self.client.chat(
                 model=self.parsing_model_name,
@@ -52,15 +51,15 @@ class ExtractionAgent:
                     },
                     {"role": "user", "content": text},
                 ],
-                format=PressReleaseData.model_json_schema(),
+                format=ExtractedData.model_json_schema(),
                 options={"temperature": 0.1},  # Low temp for factual extraction
             )
-            temp = PressReleaseData.model_validate_json(response["message"]["content"])
-            self.logger.info(f"Extracted PressReleaseData: {temp.model_dump_json(by_alias=True, indent=2)}")
+            temp = ExtractedData.model_validate_json(response["message"]["content"])
+            self.logger.info(f"Extracted ExtractedData: {temp.model_dump_json(by_alias=True, indent=2)}")
             return temp
 
 
-    async def extract_batch(self, search_results: List[Dict]) -> List[PressReleaseData]:
+    async def extract_batch(self, search_results: List[Dict]) -> List[ExtractedData]:
         texts = [self._format_batch_of_articles(search_results=[r]) for r in search_results]
         tasks = [self.extract_one(text) for text in texts]
         return await asyncio.gather(*tasks)

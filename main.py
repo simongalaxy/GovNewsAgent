@@ -2,7 +2,7 @@ import asyncio
 from pprint import pformat
 
 from src.Util.logger import Logger
-from src.Data.DataClasses import NewsItem, ParsedQuery, PressReleaseData
+from src.Data.DataClasses import NewsItem, ParsedQuery, ExtractedData
 from src.LLM.ExtractionAgent import ExtractionAgent
 from src.WebScraper.NewsScraper import NewsScraper
 from src.Database.PG_DBHandler import PG_DBHandler
