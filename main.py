@@ -14,7 +14,7 @@ async def main():
     logger = Logger(__name__).get_logger()
     scraper = NewsScraper(logger=logger)
     dbhandler = PG_DBHandler(logger=logger)
-    ExtractAgent = ExtractionAgent(logger=logger)
+    
 
     search_results = []
     # initialize query loop.
@@ -22,14 +22,14 @@ async def main():
         
         # obtain user input and save the information from the parsed query.
         user_input = ParsedQuery()
-        user_input.actions = input("Enter the actions you want to perform (comma-separated, e.g., scrape, search, summarize) or type 'q' to quit: ")
-        if user_input.actions.lower() == "q":
+        user_input.action = input("Enter the actions you want to perform (comma-separated, e.g., scrape, search, summarize) or type 'q' to quit: ")
+        if user_input.action.lower() == "q":
             break 
 
         user_input.start_date = input("Enter the start date (YYYY-MM-DD) or leave blank for no start date: ").strip() or None
         user_input.end_date = input("Enter the end date (YYYY-MM-DD) or leave blank for no end date: ").strip() or None
 
-        if user_input.actions.lower() == "scrape":
+        if user_input.action.lower() == "scrape":
             user_input.departments = None
             user_input.keywords = None
         else:
@@ -43,7 +43,7 @@ async def main():
         
         # scenriario: "scrape", "search", "summarize"
         # Scrape all relevant news based on parsed_query.
-        if user_input.start_date is not None and "scrape" in user_input.actions:
+        if user_input.start_date is not None and "scrape" in user_input.action:
             async for news_batch in scraper.scrape_by_duration(parsed_query=user_input):
                 # 拿到一天的資料，立刻寫入資料庫
                 for item in news_batch:
@@ -51,25 +51,23 @@ async def main():
                 logger.info(f"Main Pipeline: Saved {len(news_batch)} items to DB.")
 
         # # # Search and retrieve the scraped news for data extraction.
-        if "search" in user_input.actions or "summarize" in user_input.actions:
+        if "search" in user_input.action or "summarize" in user_input.action:
             search_results = dbhandler.query_full_text_search(parsed_query=user_input)
 
-            if search_results:
+            if len(search_results) == 0:
+                logger.info("Main Pipeline: No relevant articles found in DB for the given query.")
+            else: 
                 logger.info(f"Main Pipeline: Retrieved {len(search_results)} items from DB for data extraction.")
-        
-                export_to_excel = input("Do you want to export the search results to Excel? (y/n): ")
-                if export_to_excel.lower() == 'y':
-                    dbhandler.export_to_excel(search_results=search_results, parsed_query=user_input)
-                    logger.info("Main Pipeline: Exported search results to Excel.")
+                dbhandler.export_to_excel(search_results=search_results, parsed_query=user_input)
+                logger.info("Main Pipeline: Exported search results to Excel.")
 
-                if "summarize" in user_input.actions:
+                if "summarize" in user_input.action:
                     logger.info(f"Main Pipeline: Starting data extraction for {len(search_results)} items.")
+                    ExtractAgent = ExtractionAgent(logger=logger)
                     extracted_datas = await ExtractAgent.extract_batch(search_results=search_results)
                     # Generate summary in markdown format.
                     # summary = await agent.generate_media_report(search_results=summary_results)
 
-            else:
-                logger.info("Main Pipeline: No relevant articles found in DB for the given query.")
         
         
         # if "search" in user_input.actions:

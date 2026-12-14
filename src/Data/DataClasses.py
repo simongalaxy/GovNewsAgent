@@ -23,7 +23,7 @@ class ParsedQuery(BaseModel):
     end_date: str | None = Field(default=None, description="The ending date, ISO date format YYYY-MM-DD")
     departments: List[str] | None = Field(default=None, description="The exact name of the government department, agency, or organization mentioned")
     keywords: List[str] | None = Field(default=None, description="Specific subject-matter nouns or policy topics (e.g., 'housing', 'vaccines', 'tax reform'). Exclude the words like 'news', 'scrape', 'summarize', 'search', 'find'. Empty list if no specific topic is mentioned.")
-    actions: str | None = Field(default=None, description="A specific operations or tasks requested by the user (e.g., 'scrape', 'summarize', 'search')")
+    action: str | None = Field(default=None, description="A specific operation or task requested by the user (e.g., 'scrape', 'summarize', 'search')")
 
 
 class NewsItem(BaseModel): # to store the news items that are relevant to the user query.
