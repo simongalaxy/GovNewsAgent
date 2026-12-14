@@ -23,13 +23,14 @@ class NewsItem(BaseModel): # to store the news items that are relevant to the us
 
    
 # 1. Define the Pydantic schema with clear field descriptions
-class PressReleaseData(BaseModel):
-    title: str = Field(description="The official title of the press release")
-    published_date: date = Field(description="The official publication date of the press release")
-    url: str = Field(description="The official URL where the press release is published")
-    subject: str = Field(description="The core subject or headline of the press release")
-    department: str = Field(description="The specific government department, bureau, or agency issuing the release")
-    topics: List[Literal["Business and Finance", "Education", "Work", "Health", "Housing", "Community", "Environment", "Laws and Order", "Infrastructure and Logistics", "Administration and Civic Affairs", "Technology", "Other"]] = Field(
-        description="1 to 2 high-level categories for the release from the predefined list"
-    )
-    summary: str = Field(description="A comprehensive, well-structured summary of 3 to 5 sentences covering all key details.")
+class PressReleaseExtraction(BaseModel):
+    title: str = Field(description="The title of the press release, capturing the main announcement or headline.")
+    url: str = Field(description="The direct URL link to the original press release for reference and verification.")
+    published_date: date = Field(description="Date published the press release.")
+    subject: str = Field(description="The core subject or main headline event of the press release.")
+    department: str = Field(description="The specific government department, bureau, or agency issuing the release.")
+    topic: str = Field(description="A high-level category for the release (e.g., Transport, Healthcare, Finance, Housing, Education).")
+    summary: str = Field(description="A comprehensive 3 to 5 sentence summary capturing the key announcement, policy details, dates, and any specific figures or funding amounts.")
+
+    
+    
