@@ -14,7 +14,7 @@ class ExtractionAgent:
         self.logger = logger
 
         # local ollama settings.
-        self.parsing_model_name = settings.local_parsing_model
+        self.parsing_model_name = settings.local_extraction_model
         self.client = AsyncClient()
 
         # Prevents overwhelming local CPU/RAM during batch runs
@@ -26,7 +26,6 @@ class ExtractionAgent:
             return (
                 f"Date: {search_result.get('published_date')}\n"
                 f"Title: {search_result.get('title')}\n"
-                f"URL: {search_result.get('url')}\n"
                 f"Content:\n{search_result.get('content')}\n"
                 "-----"
                     )

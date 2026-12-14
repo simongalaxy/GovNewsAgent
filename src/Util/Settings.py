@@ -21,15 +21,10 @@ class Settings(BaseSettings):
     neon_connection_str: str
     pgdatabase: str
     
-    # ollama cloud llm settings.
-    ollama_api_key: str
-    ollama_base_url: str
-    ollama_cloud_model: str
-
     # ollama localhost settings.
-    local_parsing_model: str
-    local_summarizing_model: str
-    local_ollama_url: str
+    local_extraction_model: str
+    local_summarization_model: str
+    # local_ollama_url: str
 
     # pydantic settings config.
     model_config = SettingsConfigDict(

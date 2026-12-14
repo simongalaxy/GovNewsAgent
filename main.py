@@ -43,15 +43,16 @@ async def main():
         
         # scenriario: "scrape", "search", "summarize"
         # Scrape all relevant news based on parsed_query.
-        if user_input.start_date is not None and "scrape" in user_input.action:
-            async for news_batch in scraper.scrape_by_duration(parsed_query=user_input):
-                # 拿到一天的資料，立刻寫入資料庫
-                for item in news_batch:
-                    dbhandler.upsert_news(item=item)
-                logger.info(f"Main Pipeline: Saved {len(news_batch)} items to DB.")
-
+        if "scrape" in user_input.action:
+            if user_input.start_date is not None:
+                async for news_batch in scraper.scrape_by_duration(parsed_query=user_input):
+                    # 拿到一天的資料，立刻寫入資料庫
+                    for item in news_batch:
+                        dbhandler.upsert_news(item=item)
+                    logger.info(f"Main Pipeline: Saved {len(news_batch)} items to DB.")
+        
         # # # Search and retrieve the scraped news for data extraction.
-        if "search" in user_input.action or "summarize" in user_input.action:
+        else:
             search_results = dbhandler.query_full_text_search(parsed_query=user_input)
 
             if len(search_results) == 0:
@@ -65,35 +66,10 @@ async def main():
                     logger.info(f"Main Pipeline: Starting data extraction for {len(search_results)} items.")
                     ExtractAgent = ExtractionAgent(logger=logger)
                     extracted_datas = await ExtractAgent.extract_batch(search_results=search_results)
+                    
                     # Generate summary in markdown format.
                     # summary = await agent.generate_media_report(search_results=summary_results)
 
-        
-        
-        # if "search" in user_input.actions:
-        #     search_results = dbhandler.query_full_text_search(parsed_query=user_input)
-        #     export_to_excel = input("Do you want to export the search results to Excel? (y/n): ")
-        #     if export_to_excel.lower() == 'y':
-        #         dbhandler.export_to_excel(search_results=search_results, parsed_query=user_input)
-        #         logger.info("Main Pipeline: Exported search results to Excel.")
-                
-        # # # Summarize the retrieved news articles.
-        # if "summarize" in user_input.actions:
-        #     search_results = dbhandler.query_full_text_search(parsed_query=user_input)
-        #     if search_results:
-        #         logger.info(f"Main Pipeline: Retrieved {len(search_results)} items from DB for data extraction.")
-
-        #         # Generate summary for each news item in the search results.
-        #         extracted_datas = await ExtractAgent.extract_batch(search_results=search_results)
-
-        #         # Generate summary in markdown format.
-        #         # summary = await agent.generate_media_report(search_results=summary_results)
-        #     else:
-        #         logger.info("Main Pipeline: No relevant articles found in DB for the given query.")
-
-       
-
-        
     return
 
 if __name__ == "__main__":
