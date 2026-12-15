@@ -1,64 +1,77 @@
-from ollama import AsyncClient
-from pprint import pformat
-from typing import List, Any, Dict, Optional
-from datetime import datetime
-import os
 import asyncio
+from typing import Any, Dict, List, Optional
+from ollama import AsyncClient
+from pydantic import ValidationError
 
-from src.Util.logger import Logger
+from src.Data.DataClasses import ExtractedData
 from src.Util.Settings import settings
-from src.Data.DataClasses import ExtractedData, ParsedQuery
+from src.Util.logger import Logger
+
 
 class ExtractionAgent:
-    def __init__(self, logger: Logger, use_cloud: Optional[bool] = None):
+    def __init__(self, logger: Logger):
         self.logger = logger
-
-        # local ollama settings.
         self.parsing_model_name = settings.local_extraction_model
+        
+        # Configure host if cloud mode is toggled
         self.client = AsyncClient()
-
-        # Prevents overwhelming local CPU/RAM during batch runs
-        self.max_concurrent = 2  # Adjust this number based on your system's capabilities
+        self.max_concurrent = 2
         self.semaphore = asyncio.Semaphore(self.max_concurrent)
 
+    def _format_article(self, search_result: Dict[str, Any]) -> str:
+        # Use single quotes inside double-quoted f-strings for compatibility
+        return (
+            f"Date: {search_result.get('published_date', 'N/A')}\n"
+            f"Title: {search_result.get('title', 'N/A')}\n"
+            f"URL: {search_result.get('url', 'N/A')}\n"
+            f"Content:\n{search_result.get('content', '')}\n"
+            "-----"
+        )
 
-    def _format_article(self, search_result: Dict) -> str:
-            return (
-                f"Date: {search_result.get('published_date')}\n"
-                f"Title: {search_result.get('title')}\n"
-                f"Content:\n{search_result.get('content')}\n"
-                "-----"
-                    )
-                
-    def _format_batch_of_articles(self, search_results: List[Dict]) -> str:
-            """Turn DB rows into a readable block for the LLM."""
-            parts = []
-            for r in search_results:
-                temp = self._format_article(search_result=r)
-                parts.append(temp)
-            return "\n\n".join(parts)
-
-
-    async def extract_one(self, text: str) -> ExtractedData:
-        async with self.semaphore:
+    async def _extract_one(self, text: str) -> Optional[ExtractedData]:
+        try:
             response = await self.client.chat(
                 model=self.parsing_model_name,
                 messages=[
                     {
                         "role": "system",
-                        "content": "You are a precise policy analyst. Extract structured metadata and a thorough summary from the press release.",
+                        "content": (
+                            "You are a precise policy analyst. Extract structured metadata from the press release."
+                        ),
                     },
                     {"role": "user", "content": text},
                 ],
                 format=ExtractedData.model_json_schema(),
-                options={"temperature": 0.1},  # Low temp for factual extraction
+                options={"temperature": 0.1},
             )
-            temp = ExtractedData.model_validate_json(response["message"]["content"])
-            self.logger.info(f"Extracted ExtractedData: {temp.model_dump_json(by_alias=True, indent=2)}")
-            return temp
+            
+            raw_content = response["message"]["content"]
+            extracted = ExtractedData.model_validate_json(raw_content)
+            self.logger.debug(
+                f"ExtractedData: {extracted.model_dump_json(by_alias=True, indent=2)}"
+            )
+            return extracted
 
+        except ValidationError as e:
+            self.logger.error(f"Pydantic validation failed for LLM output: {e}")
+        except Exception as e:
+            self.logger.error(f"Ollama extraction request failed: {e}")
+        return None
 
-    async def extract_batch(self, search_results: List[Dict]) -> List[ExtractedData]:
-        texts = [self._format_batch_of_articles(search_results=[r]) for r in search_results]
-        tasks = [self.extract_one(text) for text in texts]
-        return await asyncio.gather(*tasks)
+    async def extract_batch(self, search_results: List[Dict[str, Any]]) -> List[ExtractedData]:
+        self.logger.info(f"Start extracting data from {len(search_results)} press releases.")
+
+        async def bounded_extract(result: Dict[str, Any]) -> Optional[ExtractedData]:
+            async with self.semaphore:
+                text = self._format_article(search_result=result)
+                return await self._extract_one(text)
+
+        tasks = [bounded_extract(result=result) for result in search_results]
+        results = await asyncio.gather(*tasks)
+
+        # Filter out failed extractions (None) so return type strictly matches List[ExtractedData]
+        valid_extractions = [item for item in results if item is not None]
+
+        self.logger.info(f"Extraction completed: {len(valid_extractions)}/{len(search_results)} succeeded.")
+        
+        return valid_extractions

@@ -36,9 +36,9 @@ class NewsItem(BaseModel): # to store the news items that are relevant to the us
    
 # 1. Define the Pydantic schema with clear field descriptions
 class ExtractedData(BaseModel):
-    title: str = Field(description="The title of the press release, capturing the main announcement or headline.")
-    published_date: date = Field(description="Date published the press release.")
     department: str = Field(description="The standard English name of specific government department, bureau, or agency issuing the release.")
-    summary: str = Field(description="A comprehensive, well-structured summary with maximum 800 words covering all key details. The summary should be written in a clear, professional tone, suitable for a policy analyst or government official. It should avoid personal opinions and focus on factual information, providing context and implications of the press release's content.")
-    
-    
+    subject: str = Field(description="key subject of the press release talks about.")
+    title: str = Field(description="title of the press release")
+    url: str = Field(description="url of the press release")
+    published_date: date = Field(description="Date published the press release")
+   
