@@ -32,11 +32,12 @@ class NewsItem(BaseModel): # to store the news items that are relevant to the us
     content: str = Field(description="Raw Content of the press release")
     url: str = Field(description="url of the press release")
     published_date: date = Field(description="Date published the press release")
+    type: str = Field(description="type of press release")
+    department: str = Field(description="The standard English name of specific government department, bureau, or agency issuing the release.")
 
    
 # 1. Define the Pydantic schema with clear field descriptions
 class ExtractedData(BaseModel):
-    department: str = Field(description="The standard English name of specific government department, bureau, or agency issuing the release.")
     subject: str = Field(description="key subject of the press release talks about.")
     title: str = Field(description="title of the press release")
     url: str = Field(description="url of the press release")

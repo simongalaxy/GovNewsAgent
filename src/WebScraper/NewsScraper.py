@@ -61,6 +61,35 @@ class NewsScraper:
             self.logger.error(f"Failed to parse date string '{date_str}': {e}")
             return datetime.now().strftime("%Y-%m-%d") # 降級處理
 
+    def _extract_type_and_department(self, title: str, content: str):
+
+        # detect the type of articles scraped.
+        if "LCQ" in title:
+            type = "Legco Query"
+        elif "speech" in title.lower():
+            type = "Speech"
+        elif "remarks" in title.lower():
+            type = "Remarks"
+        else:
+            type = "Press Release"
+        
+        if type == "Press Release":
+            department = "TBC"
+        else:
+            pattern = re.compile(
+                    r"(written reply|speech|remarks)\s+by\s+(?P<department>[^,]+),\s*at",
+                    re.IGNORECASE
+                )
+            match = pattern.search(content)
+            
+            if match:
+                department = match.group(1) 
+        
+        self.logger.info(f"type: {type}, department: {department}")
+        
+        return type, department
+        
+
     # 解析單篇新聞稿內文
     def _parse_news(self, html: str, url: str) -> NewsItem:
         soup = BeautifulSoup(html, 'html.parser')
@@ -88,14 +117,23 @@ class NewsScraper:
         # 💡 安全選取 Content
         content_element = soup.find('span', id='pressrelease')
         content = content_element.get_text(strip=True).replace("\u200b", "") if content_element else ""
-        
-        return NewsItem(
+
+        # extract type and department.
+        type, department = self._extract_type_and_department(title=title, content=content[:500])
+
+        item = NewsItem(
             id=news_id,
             published_date=published_date,
             title=title,
             content=content,
-            url=str(url)
+            url=str(url),
+            type=type,
+            department=department,
         )
+
+        self.logger.info(f"scraped item: \n{item.model_dump_json(indent=2)}")
+        
+        return item
 
     # 非同步抓取日期頁面 (共用 session)
     async def _fetch_date_page(self, session: aiohttp.ClientSession, url: str) -> List[str]:
