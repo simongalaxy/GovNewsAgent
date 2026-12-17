@@ -76,16 +76,11 @@ class NewsScraper:
         if type == "Press Release":
             department = "TBC"
         else:
-            pattern = re.compile(
-                    r"(written reply|speech|remarks)\s+by\s+(?P<department>[^,]+),\s*at",
-                    re.IGNORECASE
-                )
-            match = pattern.search(content)
+            pattern = r"(?:reply|speech|remarks) by\s+(.*?),\s*(?:at|in|for)\b"
+            match = re.search(pattern, content, re.IGNORECASE)
             
             if match:
                 department = match.group(1) 
-        
-        self.logger.info(f"type: {type}, department: {department}")
         
         return type, department
         
