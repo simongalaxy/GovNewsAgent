@@ -47,8 +47,8 @@ async def main():
             if user_input.start_date is not None:
                 async for news_batch in scraper.scrape_by_duration(parsed_query=user_input):
                     # 拿到一天的資料，立刻寫入資料庫
-                    # for item in news_batch:
-                    #     dbhandler.upsert_news(item=item)
+                    for item in news_batch:
+                        dbhandler.upsert_news(item=item)
                     logger.info(f"Main Pipeline: Saved {len(news_batch)} items to DB.")
         
         # # # Search and retrieve the scraped news for data extraction.

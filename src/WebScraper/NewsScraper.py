@@ -60,70 +60,31 @@ class NewsScraper:
         except Exception as e:
             self.logger.error(f"Failed to parse date string '{date_str}': {e}")
             return datetime.now().strftime("%Y-%m-%d") # 降級處理
-
-    def _extract_type_and_department(self, title: str, content: str):
-
-        # detect the type of articles scraped.
-        if "LCQ" in title:
-            type = "Legco Query"
-        elif "speech" in title.lower():
-            type = "Speech"
-        elif "remarks" in title.lower():
-            type = "Remarks"
-        else:
-            type = "Press Release"
-        
-        if type == "Press Release":
-            department = "TBC"
-        else:
-            pattern = r"(?:reply|speech|remarks) by\s+(.*?),\s*(?:at|in|for)\b"
-            match = re.search(pattern, content, re.IGNORECASE)
-            
-            if match:
-                department = match.group(1) 
-        
-        return type, department
         
 
     # 解析單篇新聞稿內文
     def _parse_news(self, html: str, url: str) -> NewsItem:
-        soup = BeautifulSoup(html, 'html.parser')
-
+        
         news_id = url.split("/")[-1].split(".")[0]
+        soup = BeautifulSoup(html, 'html.parser')
         
-        # 💡 強健的日期選取邏輯
-        date_element = soup.find('div', class_='mB15 f15')
-        if date_element:
-            # 處理可能包含 "Issued at HKT..." 的複雜字串，只拿前半段日期
-            raw_date = date_element.get_text().split("\n")[0].split(" (")[0].strip()
-            if "," in raw_date:
-                # 排除星期幾，只拿 "December 31, 2025"
-                date_str = raw_date.split(", ", 1)[-1].strip()
-            else:
-                date_str = raw_date
-            published_date = self._convert_to_postgres_date(date_str=date_str)
-        else:
-            published_date = datetime.now().strftime("%Y-%m-%d")
+        # new code
+        title = soup.find("span", attrs={"id": "PRHeadlineSpan"}).get_text(strip=True)
+        raw_lines = [item.strip() for item in soup.find("span", attrs={"id": "pressrelease"}).get_text(separator="\n",strip=True).split("\n")]
 
-        # 💡 安全選取 Title
-        title_element = soup.find('span', id='PRHeadlineSpan')
-        title = title_element.get_text(strip=True) if title_element else "No Title"
-        
-        # 💡 安全選取 Content
-        content_element = soup.find('span', id='pressrelease')
-        content = content_element.get_text(strip=True).replace("\u200b", "") if content_element else ""
-
-        # extract type and department.
-        type, department = self._extract_type_and_department(title=title, content=content[:500])
+        content = "\n\n".join(raw_lines[:-3])
+        date_str = raw_lines[-3].split(", ", 1)[-1].strip()
+        published_date = self._convert_to_postgres_date(date_str=date_str)
+        first_two_para = "".join(raw_lines[:2])
 
         item = NewsItem(
             id=news_id,
             published_date=published_date,
             title=title,
             content=content,
+            first_two_para=first_two_para,
             url=str(url),
-            type=type,
-            department=department,
+            # raw_lines=raw_lines
         )
 
         self.logger.info(f"scraped item: \n{item.model_dump_json(indent=2)}")

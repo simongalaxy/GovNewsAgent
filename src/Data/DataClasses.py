@@ -3,18 +3,6 @@ from datetime import date
 from typing import List, Literal, Optional
 
 
-PolicyTopic = Literal[
-    "Finance & Economy",
-    "Innovation & Technology",
-    "Housing & Development",
-    "Transport & Logistics",
-    "Health & Welfare",
-    "Education, Youth & Culture",
-    "Security & Law",
-    "Environment & Municipal",
-    "Mainland & External Affairs",
-]
-
 class ParsedQuery(BaseModel):
     # Optional: validates types if you reassign fields later (e.g., user_input.start_date = ...)
     model_config = ConfigDict(validate_assignment=True)
@@ -32,14 +20,10 @@ class NewsItem(BaseModel): # to store the news items that are relevant to the us
     content: str = Field(description="Raw Content of the press release")
     url: str = Field(description="url of the press release")
     published_date: date = Field(description="Date published the press release")
-    type: str = Field(description="type of press release")
-    department: str = Field(description="The standard English name of specific government department, bureau, or agency issuing the release.")
-
+    first_two_para: str = Field(description="First two paragraphs on the content")
+   
    
 # 1. Define the Pydantic schema with clear field descriptions
 class ExtractedData(BaseModel):
+    department: str = Field(description="The standard English name of specific government department, bureau, or agency issuing the release.")
     subject: str = Field(description="key subject of the press release talks about.")
-    title: str = Field(description="title of the press release")
-    url: str = Field(description="url of the press release")
-    published_date: date = Field(description="Date published the press release")
-   

@@ -77,7 +77,8 @@ class PG_DBHandler:
             url TEXT NOT NULL,
             published_date DATE,
             created_at TIMESTAMPTZ DEFAULT NOW(),
-            updated_at TIMESTAMPTZ DEFAULT NOW()
+            updated_at TIMESTAMPTZ DEFAULT NOW(),
+            first_two_para TEXT
         );
         """
         try:
@@ -100,14 +101,15 @@ class PG_DBHandler:
         """Insert or update a news item. Returns the id on success."""
         insert_query = """
         INSERT INTO GovPressReleases (
-            id, title, content, url, published_date
+            id, title, content, url, published_date, first_two_para
         )
-        VALUES (%s, %s, %s, %s, %s)
+        VALUES (%s, %s, %s, %s, %s, %s)
         ON CONFLICT (id) DO UPDATE SET
             title = EXCLUDED.title,
             content = EXCLUDED.content,
             url = EXCLUDED.url,
-            published_date = EXCLUDED.published_date
+            published_date = EXCLUDED.published_date,
+            first_two_para = EXCLUDED.first_two_para
         RETURNING id;
         """
 
@@ -116,7 +118,8 @@ class PG_DBHandler:
             item.title,
             item.content,
             item.url,
-            item.published_date
+            item.published_date,
+            item.first_two_para,
         )
 
         try:
@@ -145,7 +148,8 @@ class PG_DBHandler:
                 published_date,
                 title,
                 content,
-                url
+                url,
+                first_two_para
             FROM GovPressReleases
         """
         
