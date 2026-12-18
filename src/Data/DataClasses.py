@@ -25,5 +25,6 @@ class NewsItem(BaseModel): # to store the news items that are relevant to the us
    
 # 1. Define the Pydantic schema with clear field descriptions
 class ExtractedData(BaseModel):
+    id: str = Field(description="ID of the press release")
     department: str = Field(description="The standard English name of specific government department, bureau, or agency issuing the release.")
     subject: str = Field(description="key subject of the press release talks about.")

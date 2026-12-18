@@ -65,7 +65,7 @@ async def main():
                 if "summarize" in user_input.action:
                     logger.info(f"Main Pipeline: Starting data extraction for {len(search_results)} items.")
                     ExtractAgent = ExtractionAgent(logger=logger)
-                    extracted_datas = await ExtractAgent.extract_batch(search_results=search_results)
+                    updated_results = await ExtractAgent.extract_batch(search_results=search_results)
                     
                     # Generate summary in markdown format.
                     # summary = await agent.generate_media_report(search_results=summary_results)

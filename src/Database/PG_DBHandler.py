@@ -145,6 +145,7 @@ class PG_DBHandler:
     def query_full_text_search(self, parsed_query: ParsedQuery) -> List[dict]:
         base = """
             SELECT
+                id,
                 published_date,
                 title,
                 content,
