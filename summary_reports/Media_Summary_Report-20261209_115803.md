@@ -1,0 +1,19 @@
+I've analyzed the given texts and synthesized the information with possession of, selling or buying illicit cigarettes commits an offence. The maximum penalty upon conviction is a fine of $2 million and imprisonment for seven years. Members of the public are urged to report any suspected illicit cigarette activities to Customs' 24-hour hotline 182 8080, its dedicated crime-reporting email account (crimereport@customs.gov.hk) or online form (eform.cefs.gov.hk/form/ced002).In accordance with the Smoking (Public Health) Ordinance (Cap. 371), no person shall distribute any smoking product advertisement (including any promotional leaflet). Any person who contravenes the regulation is liable to a maximum fine of $50,000. Members of the public are also urged to report any suspected activities of illicit cigarette leaflet distribution to TACO's hotline 2961 8823.Ends/Tuesday, December 8, 2026Issued at HKT 17:10NNNN
+-----
+
+Date: 2026-12-08
+Title: Under Secretary for Health officiates at opening ceremony of Eastern District Health Centre (with photos)
+Content:
+The Under Secretary for Health, Dr Cecilia Fan, officiated at the opening ceremony of the Eastern District Health Centre (Eastern DHC) under the Primary Healthcare Commission (PHC Commission) today (December 8). Following the successive expansion of the District Health Centre Expresses (DHCEs) in Central and Western, Yau Tsim Mong as well as Eastern districts into District Health Centres (DHCs) last year, the accessibility and diversity of primary healthcare services for members of the public have been further enhanced. At present, 10 districts across the territory have DHCs and eight have DHCEs, comprising over 100 service locations in total.
+
+Date: 2026-12-08
+Title: DH hosts 30th Global Harmonization Working Party Annual Meeting and Technical Committee Meeting to showcase Hong Kong's status as international health and medical innovation hub (with photos)
+Content:
+The newly established Centre for Medical Products Regulation (CMPR) under the Department of Health (DH) is hosting the 30th Annual Meeting and Technical Committee Meeting of the Global Harmonization Working Party (GHWP), an international organisation.
+
+Here are the key points synthesized:
+
+1. **Combating illicit cigarettes**: The Department of Health urges the public to report suspected illicit cigarette activities to Customs' hotline 182 8080, email account (crimereport@customs.gov.hk), or online form (eform.cefs.gov.hk/form/ced002). Possession, selling, or buying illicit cigarettes is an offence punishable by a fine of $2 million and imprisonment for seven years.
+2. **Smoking product advertisement regulation**: The Department of Health reminds the public that distributing any smoking product advertisement (including promotional leaflets) is regulated under the Smoking (Public Health) Ordinance (Cap. 371). Any person who contravenes the regulation is liable to a maximum fine of $50,000. Members of the public are urged to report any suspected activities of illicit cigarette leaflet distribution to TACO's hotline 2961 8823.
+3. **Eastern District Health Centre opening**: The Under Secretary for Health officiated at the opening ceremony of the Eastern District Health Centre (Eastern DHC) under the Primary Healthcare Commission (PHC Commission). The centre provides primary healthcare services, including personalised health management consultation and assessment, chronic disease management, family doctor pairing, health promotion, and disease prevention.
+4. **Global Harmonization Working Party Annual Meeting**: The Department of Health is hosting the 30th Annual Meeting and Technical Committee Meeting of the Global Harmonization Working Party (GHWP), an international organisation. The conference aims to promote collaboration and share regulatory experiences in medical device regulation.
